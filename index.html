@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia Cartaxo — Horários</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e8e6e0;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.logo{font-size:16px;font-weight:600;color:#1a1a18;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{font-size:20px;color:#BA7517}
+.unit-btns{display:flex;gap:4px;margin-left:auto}
+.ubtn{padding:6px 14px;border-radius:8px;border:1px solid #ddd;background:transparent;cursor:pointer;font-size:13px;color:#666;transition:all 0.15s}
+.ubtn.active{background:#FAEEDA;border-color:#BA7517;color:#633806;font-weight:600}
+.ubtn:hover:not(.active){background:#f5f4f0}
+.search-wrap{flex:1;min-width:160px;max-width:260px;position:relative}
+.search-wrap input{width:100%;padding:7px 10px 7px 34px;border:1px solid #ddd;border-radius:8px;background:#f5f4f0;font-size:13px;color:#1a1a18;outline:none;transition:border 0.15s}
+.search-wrap input:focus{border-color:#BA7517;background:#fff}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#aaa;font-size:15px}
+.view-tabs{display:flex;gap:2px;background:#f0ede6;padding:3px;border-radius:8px}
+.vtab{padding:5px 13px;border-radius:6px;border:none;background:transparent;cursor:pointer;font-size:12px;color:#666;transition:all 0.15s}
+.vtab.active{background:#fff;color:#1a1a18;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.day-tabs{background:#fff;border-bottom:1px solid #e8e6e0;padding:0 20px;display:flex;gap:0;overflow-x:auto}
+.dtab{padding:11px 18px;border:none;background:transparent;cursor:pointer;font-size:13px;color:#888;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.15s}
+.dtab.active{color:#BA7517;border-bottom-color:#BA7517;font-weight:600}
+.dtab:hover:not(.active){color:#555}
+.content{padding:20px;overflow:auto}
+.stats-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat{background:#fff;border-radius:8px;border:1px solid #e8e6e0;padding:10px 16px;font-size:12px;color:#888}
+.stat strong{font-size:20px;font-weight:600;color:#1a1a18;display:block;line-height:1.2}
+.grid{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding-bottom:8px}
+.room-col{min-width:150px;flex:1;background:#fff;border-radius:12px;border:1px solid #e8e6e0;overflow:hidden}
+.room-header{padding:9px 12px;background:#FAEEDA;border-bottom:1px solid #FAC775;display:flex;align-items:center;justify-content:space-between}
+.room-name{font-size:12px;font-weight:600;color:#633806;display:flex;align-items:center;gap:5px}
+.room-count{font-size:11px;color:#854F0B;background:#FAC775;padding:2px 7px;border-radius:10px;font-weight:600}
+.room-slots{padding:8px}
+.slot{padding:8px 9px;border-radius:6px;margin-bottom:5px;cursor:pointer;border:1px solid #e8e6e0;transition:all 0.15s;position:relative}
+.slot.filled{background:#E1F5EE;border-color:#9FE1CB}
+.slot.empty{background:#fafaf8;border-style:dashed;border-color:#ddd}
+.slot:hover{border-color:#BA7517;transform:translateY(-1px);box-shadow:0 2px 6px rgba(186,117,23,0.15)}
+.slot-time{font-size:11px;color:#888;font-weight:600;display:flex;align-items:center;gap:3px}
+.slot-name{font-size:12px;color:#085041;margin-top:2px;font-weight:600}
+.slot-empty-txt{font-size:11px;color:#bbb;font-style:italic;margin-top:2px}
+.slot-del{position:absolute;top:6px;right:6px;background:none;border:none;color:#ccc;cursor:pointer;font-size:14px;line-height:1;padding:2px;border-radius:4px;display:none}
+.slot:hover .slot-del{display:block}
+.slot-del:hover{color:#E24B4A;background:#FCEBEB}
+.add-slot-btn{width:100%;padding:8px;border:none;background:transparent;cursor:pointer;font-size:12px;color:#aaa;border-top:1px solid #f0ede6;display:flex;align-items:center;justify-content:center;gap:5px;transition:all 0.15s}
+.add-slot-btn:hover{background:#fafaf8;color:#BA7517}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:200;animation:fadeIn 0.15s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:#fff;border-radius:14px;padding:22px;width:320px;box-shadow:0 8px 32px rgba(0,0,0,0.15);animation:slideUp 0.2s}
+@keyframes slideUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:18px;color:#1a1a18;display:flex;align-items:center;gap:7px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;color:#888;margin-bottom:5px;font-weight:500}
+.field input{width:100%;padding:8px 11px;border:1px solid #ddd;border-radius:8px;font-size:14px;color:#1a1a18;outline:none;transition:border 0.15s}
+.field input:focus{border-color:#BA7517}
+.modal-actions{display:flex;gap:8px;margin-top:18px;justify-content:flex-end}
+.btn{padding:8px 16px;border-radius:8px;border:1px solid #ddd;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s}
+.btn-primary{background:#BA7517;border-color:#BA7517;color:#fff}
+.btn-primary:hover{background:#9f6312}
+.btn-danger{background:transparent;border-color:#E24B4A;color:#A32D2D}
+.btn-danger:hover{background:#FCEBEB}
+.btn-cancel{background:transparent;color:#888}
+.btn-cancel:hover{background:#f5f4f0}
+.teacher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.teacher-card{background:#fff;border-radius:12px;border:1px solid #e8e6e0;padding:14px;transition:box-shadow 0.15s}
+.teacher-card:hover{box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.t-avatar{width:38px;height:38px;border-radius:50%;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#633806;margin-bottom:10px}
+.t-name{font-size:13px;font-weight:600;color:#1a1a18}
+.t-inst{font-size:12px;color:#888;margin-top:3px;display:flex;align-items:center;gap:4px}
+.search-results{display:flex;flex-direction:column;gap:8px}
+.result-item{background:#fff;border-radius:10px;border:1px solid #e8e6e0;padding:11px 15px;transition:box-shadow 0.15s}
+.result-item:hover{box-shadow:0 2px 8px rgba(0,0,0,0.07)}
+.ri-top{display:flex;align-items:center;gap:8px}
+.ri-name{font-size:14px;font-weight:600;color:#1a1a18}
+.ri-badge{font-size:11px;padding:2px 8px;border-radius:10px;background:#E1F5EE;color:#085041;font-weight:600}
+.ri-where{font-size:12px;color:#888;margin-top:4px;display:flex;align-items:center;gap:5px}
+.empty-state{text-align:center;padding:48px 20px;color:#bbb;font-size:14px;line-height:2}
+.empty-state i{font-size:36px;display:block;margin-bottom:8px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a18;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:300;animation:slideUp 0.2s;opacity:1;transition:opacity 0.3s}
+</style>
+</head>
+<body>
+
+<div id="topbar"></div>
+<div id="day-tabs"></div>
+<div class="content" id="content"></div>
+<div id="modal-container"></div>
+
+<script>
+const INITIAL_DATA = {"laranjeiras":{"unit":"Laranjeiras","schedule":{"Segunda":{"rooms":["Sala 1","Sala 2","Sala 3","Estudio 1","Estúdio 2","Sala 4"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":"piano"},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:30","name":null},{"time":"15:30","name":"Eduardo"},{"time":"16:30","name":"Rosa"},{"time":"17:30","name":null},{"time":"18:30","name":"Marie"},{"time":"19:00","name":null},{"time":"19:30","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:30","name":null},{"time":"15:30","name":"Julia"},{"time":"16:30","name":null},{"time":"17:30","name":null},{"time":"18:30","name":null},{"time":"19:30","name":null},{"time":"20:30","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"diego"},{"time":"17:00","name":"andré"},{"time":"18:00","name":"Anna"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Estudio 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Davi"},{"time":"17:00","name":null},{"time":"18:00","name":null},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Estúdio 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":"Julia"},{"time":"16:00","name":"Emilia"},{"time":"17:00","name":null},{"time":"18:00","name":null},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 4":[{"time":"08:00","name":null},{"time":"09:00","name":"Pedro"},{"time":"10:00","name":"milena"},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:40","name":"Arthur"},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Olivia"},{"time":"17:00","name":"Vicente"},{"time":"18:00","name":"Ruth"},{"time":"19:00","name":null},{"time":"20:00","name":null}]}},"Terça":{"rooms":["Sala 1","Sala 2","Sala 3","Estúdio 1","Estúdio 2","Sala 4"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:30","name":"Diego"},{"time":"10:00","name":null},{"time":"11:00","name":"Laura Z"},{"time":"12:00","name":null},{"time":"13:00","name":"Vicente"},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Luciana"},{"time":"17:00","name":"Salim"},{"time":"18:00","name":"Olivia"},{"time":"19:30","name":"Coral"},{"time":"21:00","name":"Coral"}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":"Fábio"},{"time":"12:00","name":null},{"time":"13:00","name":"Carlos L. (sax)"},{"time":"14:00","name":"Uri"},{"time":"15:00","name":"Carlos (sax)"},{"time":"16:00","name":null},{"time":"17:30","name":"Jelma"},{"time":"18:00","name":null},{"time":"19:00","name":"Kick"},{"time":"20:00","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:30","name":"Pedro Loureiro"},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:30","name":"lorena"},{"time":"16:40","name":"Irina"},{"time":"17:00","name":null},{"time":"18:00","name":"Beatriz"},{"time":"19:00","name":"Larissa"},{"time":"20:00","name":null}],"Estúdio 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":"Exp João Pedro"},{"time":"16:00","name":"Daniel"},{"time":"17:00","name":null},{"time":"18:00","name":"Gabriel"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Estúdio 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":"Luis Ed."},{"time":"19:00","name":null}],"Sala 4":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":"Ramon"},{"time":"11:00","name":"Daniel"},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":"João"},{"time":"16:00","name":"Isadora"},{"time":"17:00","name":"Mayana"},{"time":"18:00","name":"Tarsila"},{"time":"19:00","name":null},{"time":"20:00","name":null}]}},"Quarta":{"rooms":["Sala 1","Sala 2","Sala 3","Estúdio 1","Estúdio 2","Sala 4"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":"PEDRO"},{"time":"10:00","name":null},{"time":"11:00","name":"BIA"},{"time":"12:00","name":null},{"time":"13:00","name":"vicente"},{"time":"14:00","name":"alice"},{"time":"15:00","name":"Miguel"},{"time":"16:00","name":"alice"},{"time":"17:00","name":"sara"},{"time":"18:00","name":"Maria"},{"time":"19:00","name":"Guto"},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Malu"},{"time":"17:20","name":"Jonathan"},{"time":"18:00","name":null},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":"Giselda"},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:30","name":"Elis"},{"time":"15:00","name":null},{"time":"17:30","name":"Lilian"},{"time":"18:40","name":"Camila"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Estúdio 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"João Loureiro"},{"time":"17:00","name":"Miguel"},{"time":"18:00","name":"Marcelle"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Estúdio 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":"Leonardo"},{"time":"19:00","name":"João M"}],"Sala 4":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":"Diana"},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Beatriz"},{"time":"17:00","name":"Valentina"},{"time":"18:00","name":"Julia"},{"time":"19:00","name":"Aline"},{"time":"20:00","name":null}]}},"Quinta":{"rooms":["Sala 1","Sala 2","Sala 3","Estúdio 1","Estúdio 2","Sala 4"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":"lucas"},{"time":"10:00","name":"Sam"},{"time":"11:00","name":"julia"},{"time":"12:00","name":"renato"},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"17:30","name":"Maria Cecília"},{"time":"18:30","name":"Guilherme"}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:30","name":"Rafael"},{"time":"15:30","name":null},{"time":"16:00","name":"Caio"},{"time":"17:00","name":"Laura"},{"time":"18:00","name":"Lumi"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 3":[{"time":"07:30","name":"Ana Isabel"},{"time":"08:30","name":"Ana Isabel"},{"time":"09:30","name":"Ana Isabel"},{"time":"10:30","name":"Ana Isabel"},{"time":"11:30","name":"Ana Isabel"},{"time":"12:30","name":null},{"time":"13:00","name":"Cristiane"},{"time":"14:00","name":"Martim"},{"time":"15:00","name":"Alice"},{"time":"16:30","name":"Olívia"},{"time":"17:30","name":"Catarina"},{"time":"18:30","name":"Letícia"},{"time":"19:00","name":"Lívia"},{"time":"20:00","name":null}],"Estúdio 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":"JEAN"},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":"Flávio R"},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":null},{"time":"19:00","name":"Sandra"},{"time":"20:00","name":null}],"Estúdio 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:40","name":"Lorenzo"},{"time":"19:40","name":"Manu"}],"Sala 4":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":"Exp Gabriel"},{"time":"11:00","name":"Guilherme"},{"time":"12:00","name":null},{"time":"13:00","name":"Alessandra"},{"time":"14:00","name":"Livea"},{"time":"15:00","name":"Rosa"},{"time":"16:00","name":"Lucas"},{"time":"17:00","name":null},{"time":"18:00","name":"Olívia"},{"time":"19:00","name":"Giselle"},{"time":"20:00","name":null}]}},"Sexta":{"rooms":["Sala 1","Sala 2","Sala 3","Estúdio 1","Estúdio 2","Sala 4"],"slots":{"Sala 1":[{"time":"08:00","name":"Antônio"},{"time":"09:30","name":"Lis"},{"time":"10:30","name":"Peri"},{"time":"11:30","name":"Lucio"},{"time":"12:30","name":null},{"time":"13:30","name":"Maya"},{"time":"14:30","name":"Gabriela"},{"time":"15:30","name":"Rafael"},{"time":"16:30","name":"Ana Lúcia"},{"time":"17:30","name":null},{"time":"18:00","name":"Clarice"},{"time":"19:30","name":"Enzo"},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:30","name":"Vênus"},{"time":"15:30","name":"Clara"},{"time":"16:30","name":"Bernardo"},{"time":"17:30","name":"Augusto"},{"time":"19:30","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":"Giselda"},{"time":"11:00","name":"Camila"},{"time":"12:00","name":null},{"time":"13:00","name":"Milagros"},{"time":"14:00","name":"Théo"},{"time":"15:00","name":"Lara"},{"time":"16:30","name":"Laura"},{"time":"17:30","name":"Salim"},{"time":"18:30","name":"Rita"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Estúdio 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:30","name":"Guilherme"},{"time":"16:30","name":"M.Luisa"},{"time":"18:30","name":"André/Guilherme"},{"time":"19:40","name":"Carlos"},{"time":"20:00","name":null}],"Estúdio 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":"Laura"},{"time":"15:00","name":"Jose"},{"time":"16:00","name":"Lara"},{"time":"16:30","name":"Livia"},{"time":"17:30","name":"Gabriela"}],"Sala 4":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Charlote"},{"time":"17:30","name":null},{"time":"18:30","name":"Marta"},{"time":"19:00","name":null},{"time":"20:00","name":null}]}},"Sábado":{"rooms":["Sala 1","Sala 2","Sala 3","Estúdio","Estúdio 2","Sala 4"],"slots":{"Sala 1":[{"time":"08:30","name":"Ana Rosa"},{"time":"09:30","name":"Marina"},{"time":"10:10","name":"Antonio"},{"time":"10:50","name":"Luis Marcilio"},{"time":"12:50","name":null},{"time":"13:00","name":"Gabriel Matos"},{"time":"14:00","name":"Nathan"},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null}],"Sala 3":[{"time":"08:30","name":"Cecília"},{"time":"09:30","name":"Júlia"},{"time":"10:30","name":"Guilherme"},{"time":"11:30","name":"João Paulo"},{"time":"12:50","name":"Natasha"},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null}],"Estúdio":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":"Manu"},{"time":"14:00","name":null},{"time":"15:00","name":null}],"Estúdio 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null}],"Sala 4":[{"time":"08:00","name":null},{"time":"09:00","name":"Pedro"},{"time":"10:00","name":"Malu"},{"time":"11:00","name":null},{"time":"12:00","name":"Lumi"},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null}]}}},"teachers":[{"name":"João Daniel","instrument":"Piano"},{"name":"Lucas Dantas","instrument":"Piano"},{"name":"Clement Courtois","instrument":"Guitarra, Violão e Piano"},{"name":"Thiago Lima","instrument":"Violino"},{"name":"Stephanie Garcia","instrument":"Violoncello"},{"name":"Leticia Cabral","instrument":"Piano"},{"name":"Enzo Zajdsznajder","instrument":"Guitarra e Violão"},{"name":"Ana Caroline","instrument":"Piano"},{"name":"Paulo Carvalho","instrument":"Sax, Flauta e Cavaquinho"},{"name":"Maria Alice Castro","instrument":"Canto"},{"name":"Gabriel França","instrument":"Piano"},{"name":"Milagros Carrasco","instrument":"Piano e Canto"},{"name":"Deya Mota","instrument":"Canto"},{"name":"Gabriel Mitzrael","instrument":"Piano"},{"name":"Geliany Rangel","instrument":"Piano"},{"name":"Katarina Assef","instrument":"Canto"},{"name":"João Aragão","instrument":"Piano e Violão"},{"name":"Matheus Praça","instrument":"Piano"},{"name":"Thallyta Braz","instrument":"Canto"},{"name":"Pedro Sett","instrument":"Violão"},{"name":"Victor","instrument":"Clarinete"},{"name":"Vinícius Melenas","instrument":"Piano"},{"name":"Laura Pessoa","instrument":"Canto"},{"name":"Adriane dos Santos","instrument":"Piano"},{"name":"Chiara Ripesi","instrument":"Canto e Piano"},{"name":"Bruno Santana","instrument":"Violão e Guitarra"},{"name":"Isabela Luz","instrument":"Piano"},{"name":"Yuri Bello","instrument":"Piano"},{"name":"Pedro Lira","instrument":"Piano"},{"name":"Letícia Billwiller","instrument":"Canto"},{"name":"Michelly Gondim","instrument":"Canto e Piano"}]},"botafogo":{"unit":"Botafogo","schedule":{"Segunda":{"rooms":["Sala 1","Sala 2","Sala 3"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":"Maurício (sax)"},{"time":"18:00","name":"Fabiana"},{"time":"19:00","name":"Fernanda sax"},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"18:30","name":"Luccas"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 3":[{"time":"08:00","name":"Miguel"},{"time":"09:00","name":null},{"time":"10:00","name":"Vera"},{"time":"11:00","name":"Lucas"},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":"fellipe"},{"time":"19:00","name":"Fred"},{"time":"20:00","name":null}]}},"Terça":{"rooms":["Sala 1","Sala 2","Sala 3"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":"carolina"},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":null},{"time":"19:00","name":"ANDRÉ"},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:30","name":"Maitê"},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":null},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null},{"time":"18:00","name":null},{"time":"19:00","name":null},{"time":"20:00","name":null}]}},"Quarta":{"rooms":["Sala 1","Sala 2","Sala 3"],"slots":{"Sala 1":[{"time":"07:00","name":null},{"time":"08:00","name":"Felipe sax"},{"time":"09:00","name":"Fabiana"},{"time":"10:00","name":"Iago"},{"time":"11:00","name":"Guilherme sax"},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":"Clara"},{"time":"16:00","name":"Clara"},{"time":"17:00","name":"Maitê"},{"time":"18:00","name":"Felipe"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":"Bianca"},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":"Pedro"},{"time":"15:00","name":"Lucas"},{"time":"16:00","name":null},{"time":"17:00","name":"Theo"},{"time":"18:00","name":"Martin"},{"time":"19:00","name":"Janine"},{"time":"20:00","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":"Marina"},{"time":"16:00","name":"Isabella Ayumi"},{"time":"17:00","name":"Leon"},{"time":"18:00","name":"Diego"},{"time":"19:00","name":null},{"time":"20:00","name":null}]}},"Quinta":{"rooms":["Sala 1","Sala 2","Sala 3"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":"Martin"},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Simón"},{"time":"17:00","name":"Helena"},{"time":"18:00","name":"MARCS"},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:20","name":"Clarice"},{"time":"09:30","name":"Helena"},{"time":"10:30","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":"Simone"},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Jarbas"},{"time":"17:00","name":"Bernardo"},{"time":"18:00","name":"Luiza"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":"Joana"},{"time":"13:00","name":"Helen (Canto)"},{"time":"13:45","name":"Laura"},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:30","name":"Claudia"},{"time":"18:00","name":"Laura"},{"time":"19:00","name":null},{"time":"20:00","name":null}]}},"Sexta":{"rooms":["Sala 1","Sala 2","Sala 3"],"slots":{"Sala 1":[{"time":"08:00","name":"Felipe (sax)"},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":"Marc"},{"time":"12:00","name":"Antonia"},{"time":"13:00","name":"Pedro"},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"15:45","name":"isopo"},{"time":"17:00","name":null},{"time":"18:30","name":"Fred"},{"time":"19:00","name":null},{"time":"20:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":"Joana"},{"time":"10:30","name":"Tainá"},{"time":"11:30","name":"Sophia"},{"time":"13:15","name":"mariana"},{"time":"15:30","name":null},{"time":"16:00","name":"Gabriel"},{"time":"17:00","name":null},{"time":"18:00","name":"Artur"},{"time":"19:00","name":"laura"},{"time":"20:00","name":"LEILA"}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":"Felipe"},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":"Maria Alice (Canto)"},{"time":"17:00","name":"Nayna (Canto)"},{"time":"18:30","name":"Lucca"},{"time":"19:30","name":null},{"time":"20:00","name":null}]}},"Sábado":{"rooms":["Sala 1","Sala 2","Sala 3"],"slots":{"Sala 1":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":"Sathis"},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null},{"time":"16:00","name":null},{"time":"17:00","name":null}],"Sala 2":[{"time":"08:00","name":null},{"time":"09:00","name":"Daniel"},{"time":"10:00","name":"Carolina"},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null}],"Sala 3":[{"time":"08:00","name":null},{"time":"09:00","name":null},{"time":"10:00","name":null},{"time":"11:00","name":null},{"time":"12:00","name":null},{"time":"13:00","name":null},{"time":"14:00","name":null},{"time":"15:00","name":null}]}}},"teachers":[{"name":"João Daniel","instrument":"Piano"},{"name":"Lucas Dantas","instrument":"Piano"},{"name":"Clement Courtois","instrument":"Guitarra, Violão e Piano"},{"name":"Thiago Lima","instrument":"Violino"},{"name":"Stephanie Garcia Alves","instrument":"Violoncello"},{"name":"Leticia Cabral","instrument":"Piano"},{"name":"Enzo Zajdsznajder","instrument":"Guitarra, violão"},{"name":"Ana Caroline","instrument":"Piano"},{"name":"Paulo Carvalho","instrument":"Sax, Flauta e Cavaquinho"},{"name":"Maria Alice Castro","instrument":"Canto"},{"name":"Gabriel França","instrument":"Piano"},{"name":"Milagros Carrasco","instrument":"Piano e Canto"},{"name":"Deya Mota","instrument":"Canto"},{"name":"Gabriel Mitzrael","instrument":"Piano"},{"name":"Geliany Rangel","instrument":"Piano"},{"name":"Katarina Assef","instrument":"Canto"},{"name":"João Aragão","instrument":"Piano, Canto e Violão"},{"name":"Matheus Praça","instrument":"Piano"},{"name":"Thallyta Braz","instrument":"Canto"},{"name":"Pedro Sett","instrument":"Piano e Violão"},{"name":"Victor","instrument":"Clarinete"},{"name":"Vinicius Melenas","instrument":"Piano e Violão"},{"name":"Laura Pessoa","instrument":"Canto"},{"name":"Adriane dos Santos","instrument":"Piano"},{"name":"Chiara Ripesi","instrument":"Piano e Canto"},{"name":"Isabela Luz","instrument":"Piano"},{"name":"Yuri Bello","instrument":"Piano"},{"name":"Pedro Lira","instrument":"Piano"},{"name":"Letícia Billwiller","instrument":"Canto"},{"name":"Michelly Gondim","instrument":"Canto e Piano"}]}};
+
+const DAYS = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const INST_ICONS = {"Piano":"ti-piano","Canto":"ti-microphone","Violão":"ti-guitar-pick","Guitarra":"ti-guitar-pick","Violino":"ti-music","Sax":"ti-music","Clarinete":"ti-music"};
+function instIcon(i){for(const[k,v]of Object.entries(INST_ICONS)){if(i.includes(k))return v;}return"ti-music";}
+
+const S_KEY = 'cartaxo-v1';
+let data = JSON.parse(localStorage.getItem(S_KEY) || 'null') || JSON.parse(JSON.stringify(INITIAL_DATA));
+let unit='laranjeiras', day='Segunda', view='schedule', search='', modal=null;
+
+function save(){localStorage.setItem(S_KEY,JSON.stringify(data));}
+
+function countDay(u,d){const s=data[u].schedule[d];if(!s)return 0;return Object.values(s.slots).reduce((c,sl)=>c+sl.filter(x=>x.name&&x.name.trim()).length,0);}
+function countWeek(u){return DAYS.reduce((s,d)=>s+countDay(u,d),0);}
+
+function searchAll(q){
+  q=q.toLowerCase().trim();if(!q)return[];
+  const r=[];
+  for(const[uk,ud]of Object.entries(data)){
+    for(const[d,dd]of Object.entries(ud.schedule)){
+      for(const[rm,slots]of Object.entries(dd.slots)){
+        for(const sl of slots){
+          if(sl.name&&sl.name.toLowerCase().includes(q))r.push({unit:ud.unit,uk,day:d,room:rm,time:sl.time,name:sl.name});
+        }
+      }
+    }
+  }
+  return r;
+}
+
+function openModal(room,idx,isNew=false){
+  const slots=data[unit].schedule[day].slots[room];
+  const sl=isNew?{time:'',name:''}:slots[idx];
+  modal={room,idx,isNew,time:sl.time||'',name:sl.name||''};
+  render();
+  setTimeout(()=>{const el=document.getElementById('m-name');if(el)el.focus();},60);
+}
+function closeModal(){modal=null;render();}
+function saveSlot(){
+  const{room,idx,isNew,time,name}=modal;
+  const slots=data[unit].schedule[day].slots[room];
+  if(isNew){
+    slots.push({time:time||null,name:name||null});
+    slots.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+  }else{
+    slots[idx]={time:time||null,name:name||null};
+  }
+  save();closeModal();showToast('Salvo!');
+}
+function deleteSlot(){
+  const{room,idx}=modal;
+  data[unit].schedule[day].slots[room].splice(idx,1);
+  save();closeModal();showToast('Horário removido');
+}
+
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),400);},1800);
+}
+
+function render(){
+  const ud=data[unit];
+  const dd=ud.schedule[day];
+
+  // Topbar
+  document.getElementById('topbar').innerHTML=`
+  <div class="topbar">
+    <div class="logo"><i class="ti ti-music"></i>Academia Cartaxo</div>
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Buscar aluno..." value="${search}" oninput="search=this.value;view='search';render()" />
+    </div>
+    <div class="view-tabs">
+      <button class="vtab ${view==='schedule'?'active':''}" onclick="view='schedule';search='';render()"><i class="ti ti-calendar-week"></i> Horários</button>
+      <button class="vtab ${view==='teachers'?'active':''}" onclick="view='teachers';search='';render()"><i class="ti ti-users"></i> Professores</button>
+    </div>
+    <div class="unit-btns">
+      <button class="ubtn ${unit==='laranjeiras'?'active':''}" onclick="unit='laranjeiras';render()"><i class="ti ti-map-pin"></i> Laranjeiras</button>
+      <button class="ubtn ${unit==='botafogo'?'active':''}" onclick="unit='botafogo';render()"><i class="ti ti-map-pin"></i> Botafogo</button>
+    </div>
+  </div>`;
+
+  // Day tabs
+  document.getElementById('day-tabs').innerHTML = view==='schedule'?`
+  <div class="day-tabs">${DAYS.map(d=>`<button class="dtab ${day===d?'active':''}" onclick="day='${d}';render()">${d}</button>`).join('')}</div>`:'';
+
+  // Content
+  let html='';
+  if(view==='schedule'){
+    const sc=countDay(unit,day);
+    const ts=Object.values(dd.slots).reduce((s,sl)=>s+sl.length,0);
+    html=`
+    <div class="stats-bar">
+      <div class="stat"><strong>${sc}</strong>alunos hoje</div>
+      <div class="stat"><strong>${ts}</strong>horários cadastrados</div>
+      <div class="stat"><strong>${dd.rooms.length}</strong>salas</div>
+      <div class="stat"><strong>${countWeek(unit)}</strong>alunos na semana</div>
+    </div>
+    <div class="grid">
+    ${dd.rooms.map(room=>{
+      const slots=dd.slots[room]||[];
+      const filled=slots.filter(s=>s.name&&s.name.trim()).length;
+      return `<div class="room-col">
+        <div class="room-header">
+          <span class="room-name"><i class="ti ti-door"></i>${room}</span>
+          <span class="room-count">${filled}</span>
+        </div>
+        <div class="room-slots">
+          ${slots.map((sl,i)=>`
+          <div class="slot ${sl.name?'filled':'empty'}" onclick="openModal('${room.replace(/'/g,"\\'")}',${i})">
+            <div class="slot-time"><i class="ti ti-clock" style="font-size:10px"></i> ${sl.time||'–'}</div>
+            ${sl.name?`<div class="slot-name">${sl.name}</div>`:`<div class="slot-empty-txt">livre</div>`}
+          </div>`).join('')}
+        </div>
+        <button class="add-slot-btn" onclick="openModal('${room.replace(/'/g,"\\'")}', -1, true)">
+          <i class="ti ti-plus"></i> novo horário
+        </button>
+      </div>`;
+    }).join('')}
+    </div>`;
+  } else if(view==='teachers'){
+    const t=ud.teachers;
+    html=`
+    <div class="stats-bar"><div class="stat"><strong>${t.length}</strong>professores</div></div>
+    <div class="teacher-grid">
+    ${t.map(x=>`
+    <div class="teacher-card">
+      <div class="t-avatar">${x.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+      <div class="t-name">${x.name}</div>
+      <div class="t-inst"><i class="ti ${instIcon(x.instrument)}"></i>${x.instrument}</div>
+    </div>`).join('')}
+    </div>`;
+  } else {
+    const q=search;
+    const r=searchAll(q);
+    html=q?`
+    <div class="stats-bar"><div class="stat"><strong>${r.length}</strong>resultado${r.length!==1?'s':''}</div></div>
+    ${r.length?`<div class="search-results">${r.map(x=>`
+    <div class="result-item">
+      <div class="ri-top"><span class="ri-name">${x.name}</span><span class="ri-badge">${x.unit}</span></div>
+      <div class="ri-where"><i class="ti ti-calendar"></i>${x.day} · ${x.room} · ${x.time||'sem horário'}</div>
+    </div>`).join('')}</div>`:`<div class="empty-state"><i class="ti ti-zoom-question"></i>Nenhum aluno encontrado para "${q}"</div>`}
+    `:`<div class="empty-state"><i class="ti ti-search"></i>Digite o nome de um aluno para buscar nas duas unidades</div>`;
+  }
+  document.getElementById('content').innerHTML=html;
+
+  // Modal
+  document.getElementById('modal-container').innerHTML=modal?`
+  <div class="overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <h3><i class="ti ${modal.isNew?'ti-plus':'ti-edit'}"></i>${modal.isNew?'Novo horário':'Editar horário'} — ${modal.room}</h3>
+      <div class="field">
+        <label>Horário</label>
+        <input type="text" placeholder="ex: 14:30" value="${modal.time}" oninput="modal.time=this.value" />
+      </div>
+      <div class="field">
+        <label>Nome do aluno</label>
+        <input id="m-name" type="text" placeholder="Nome completo" value="${modal.name}" oninput="modal.name=this.value" onkeydown="if(event.key==='Enter')saveSlot()" />
+      </div>
+      <div class="modal-actions">
+        ${!modal.isNew?`<button class="btn btn-danger" onclick="deleteSlot()"><i class="ti ti-trash"></i> Excluir</button>`:''}
+        <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveSlot()">Salvar</button>
+      </div>
+    </div>
+  </div>`:'';
+}
+
+render();
+</script>
+</body>
+</html>
